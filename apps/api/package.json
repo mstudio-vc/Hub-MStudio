@@ -1,0 +1,9 @@
+{
+  "name": "@hub/api",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Backend du Hub M Studio — à venir.",
+  "scripts": {
+    "typecheck": "echo \"api: rien à vérifier pour l'instant\""
+  }
+}

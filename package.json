@@ -1,0 +1,12 @@
+{
+  "name": "hub-mstudio",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @hub/web dev",
+    "build": "pnpm --filter @hub/web build",
+    "typecheck": "pnpm -r typecheck",
+    "preview": "pnpm --filter @hub/web preview"
+  }
+}
