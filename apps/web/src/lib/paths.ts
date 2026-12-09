@@ -75,6 +75,9 @@ export const paths = {
   P2Settings: '/reglages/equipe',
   P2SetNotif: '/reglages/notifications',
   P2Connect: '/reglages/connexions',
+
+  // Aide
+  P2Help: '/aide',
 } as const;
 
 export type ScreenId = keyof typeof paths;

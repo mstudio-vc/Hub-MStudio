@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
 import { Ph, PH } from '@/components/Icon';
 
-export type RailItem = 'startups' | 'activity' | 'settings';
+export type RailItem = 'startups' | 'activity' | 'settings' | 'help';
 
 /** Rail de navigation gauche (`aside.rail`). */
 export function Rail({ active = 'startups' }: { active?: RailItem }) {
@@ -20,7 +20,7 @@ export function Rail({ active = 'startups' }: { active?: RailItem }) {
       {item('activity', paths.P2Activity, PH.history, 'Activité')}
       {item('settings', paths.P2SetGeneral, PH.gear, 'Réglages')}
       <span style={{ flex: 1 }} />
-      <span className="ri" title="Aide"><Ph d={PH.help} size={22} /><span>Aide</span></span>
+      {item('help', paths.P2Help, PH.help, 'Aide')}
       <span className="avatar" role="img" aria-label="Profil">MS</span>
     </aside>
   );
