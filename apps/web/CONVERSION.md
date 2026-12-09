@@ -6,6 +6,8 @@ Le routeur charge automatiquement `src/screens/*.tsx` d'après `src/lib/paths.ts
 
 Exemples de référence déjà convertis : `src/screens/P2Home.tsx`, `src/screens/P2Logos.tsx`.
 
+Ce document décrit la procédure de conversion. Les règles générales du front (architecture, style, contribution) sont dans `docs/regles-front.md` et priment en cas de doute.
+
 ## Règles
 
 1. **Fidélité visuelle** : mêmes classes CSS (`src/styles/hubv2.css` = `hubv2.css` de la maquette), mêmes styles inline
@@ -48,4 +50,4 @@ Exemples de référence déjà convertis : `src/screens/P2Home.tsx`, `src/screen
    Une variante de rendu propre à un écran se traduit par une prop du composant partagé, jamais par une copie.
 8. `<button>` : toujours `type="button"`. `class` → `className`, `for` → `htmlFor`, `tabindex` → `tabIndex`, attributs SVG en camelCase (`stroke-width` → `strokeWidth`).
 9. Ignorer `<helmet>` (polices déjà chargées dans `index.html`) et `support.js`.
-10. Vérifier : `npx tsc -p . --noEmit` depuis `apps/web` doit passer pour vos fichiers.
+10. Vérifier : `pnpm check` (typecheck + règles front) depuis la racine du dépôt doit passer.

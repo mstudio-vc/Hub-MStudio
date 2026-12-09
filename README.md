@@ -14,7 +14,10 @@ apps/
 pnpm install
 pnpm dev          # http://localhost:5180
 pnpm build        # typecheck + build de production
+pnpm check        # typecheck + contrôle des règles front
 ```
+
+Avant de contribuer au front, lire [`docs/regles-front.md`](docs/regles-front.md).
 
 ## Front (`apps/web`)
 
@@ -28,7 +31,7 @@ pnpm build        # typecheck + build de production
 - `src/styles/hubv2.css` — feuille de style de la maquette (noir et blanc).
 - `CONVERSION.md` — règles suivies pour convertir la maquette.
 
-Toutes les données sont des données de démonstration (startup Tajiri), codées en dur dans les écrans.
+Toutes les données sont des données de démonstration (startup Tajiri), codées en dur : dans l'écran quand elles lui sont propres, dans `src/lib/` quand elles sont partagées.
 
 ### Parcours principaux
 

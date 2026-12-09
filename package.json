@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @hub/web dev",
     "build": "pnpm --filter @hub/web build",
     "typecheck": "pnpm -r typecheck",
-    "preview": "pnpm --filter @hub/web preview"
+    "preview": "pnpm --filter @hub/web preview",
+    "check": "pnpm typecheck && pnpm --filter @hub/web check:rules"
   }
 }
