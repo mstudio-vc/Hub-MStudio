@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
-import { AppShell, StartupHeader } from '@/components/Shell';
-import { Ph, PH, ChevronRight } from '@/components/Icon';
+import { StartupPage } from '@/layouts/StartupPage';
+import { Ph, PH } from '@/components/Icon';
+import { PageToolbar } from '@/components/PageTitle';
+import { FolderCard } from '@/components/FolderCard';
+import { FilterSelect, ViewToggle, type ViewMode } from '@/components/ViewControls';
 
 type Folder = { name: string; sub: string; to: string; icon: string; type: string[]; format: string[]; source: string[] };
 
@@ -24,8 +27,6 @@ const FOLDERS: Folder[] = [
     icon: 'M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z' },
 ];
 
-const LIST_ICON = 'M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM68,188a12,12,0,1,1,12-12A12,12,0,0,1,68,188Zm0-48a12,12,0,1,1,12-12A12,12,0,0,1,68,140Zm0-48A12,12,0,1,1,80,80,12,12,0,0,1,68,92Zm124,92H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Zm0-48H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Zm0-48H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Z';
-
 type FilterKey = 'type' | 'format' | 'source';
 const FILTERS: { key: FilterKey; label: string; options: string[] }[] = [
   { key: 'type', label: 'Type', options: ['Identité visuelle', 'Médias', 'Documents'] },
@@ -34,46 +35,28 @@ const FILTERS: { key: FilterKey; label: string; options: string[] }[] = [
 ];
 
 export default function P2Assets() {
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<ViewMode>('grid');
   const [f, setF] = useState<Record<FilterKey, string>>({ type: '', format: '', source: '' });
 
   const visible = FOLDERS.map((a) => FILTERS.every(({ key }) => !f[key] || a[key].includes(f[key])));
   const empty = !visible.some(Boolean);
 
   return (
-    <AppShell header={<StartupHeader tab="assets" back={{ to: paths.P2Home, label: 'Toutes les startups' }} />}>
-      <div className="rise" style={{ '--i': 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <div style={{ flex: '1 1 260px' }}>
-          <h1 className="h1" style={{ fontSize: 28 }}>Assets</h1>
-          <p className="muted" style={{ margin: '4px 0 0' }}>Un dossier par type de fichier.</p>
-        </div>
+    <StartupPage tab="assets" back={{ to: paths.P2Home, label: 'Toutes les startups' }}>
+      <PageToolbar title="Assets" subtitle="Un dossier par type de fichier.">
         {FILTERS.map(({ key, label, options }) => (
-          <select key={key} className="input sm" aria-label={label} value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}>
-            <option value="">{label}</option>
-            {options.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <FilterSelect key={key} label={label} options={options} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} />
         ))}
-        <span className="vtog" role="group" aria-label="Affichage">
-          <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}><Ph d={PH.grid} size={16} />Grille</button>
-          <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><Ph d={LIST_ICON} size={16} />Liste</button>
-        </span>
+        <ViewToggle view={view} onChange={setView} />
         <Link className="btn btn-p" to={paths.P2AddAsset}><Ph d={PH.plusSquare} size={16} />Ajouter un asset</Link>
-      </div>
+      </PageToolbar>
       <section className={view === 'grid' ? 'vgrid' : 'vlist'} style={{ paddingTop: 8 }} aria-label="Assets">
         {FOLDERS.map((a, i) => (
-          <Link key={a.name} className="card it fo" style={{ '--i': i, ...(visible[i] ? {} : { display: 'none' }) }} to={a.to}>
-            <span className="prev"><Ph d={a.icon} size={34} /></span>
-            <span className="inf" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong style={{ fontSize: 15 }}>{a.name}</strong>
-                <span className="muted" style={{ fontSize: 13 }}>{a.sub}</span>
-              </span>
-              <span className="chev" style={{ marginLeft: 0 }}><ChevronRight /></span>
-            </span>
-          </Link>
+          <FolderCard key={a.name} i={i} to={a.to} name={a.name} sub={a.sub} frame="none" chevronSize={16} hidden={!visible[i]}
+            preview={<Ph d={a.icon} size={34} />} />
         ))}
       </section>
       {empty && <p className="muted" role="status">Aucun résultat avec ces filtres.</p>}
-    </AppShell>
+    </StartupPage>
   );
 }

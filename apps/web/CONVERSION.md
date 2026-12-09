@@ -11,30 +11,41 @@ Exemples de référence déjà convertis : `src/screens/P2Home.tsx`, `src/screen
 1. **Fidélité visuelle** : mêmes classes CSS (`src/styles/hubv2.css` = `hubv2.css` de la maquette), mêmes styles inline
    (convertis en objets React : `style="font-size: 28px"` → `style={{ fontSize: 28 }}`), mêmes textes (français, typographie conservée : ’ « » …), mêmes couleurs.
    Variables CSS : `style={{ '--i': 3 }}` (typé, autorisé).
-2. **Coque** : n'écrivez pas le rail ni l'en-tête à la main, utilisez `@/components/Shell` :
-   - `<AppShell rail="startups|activity|settings" header={...}>` — rend `.app` + `aside.rail` + `main.main` + `.content`.
+2. **Coque** : n'écrivez pas le rail ni l'en-tête à la main, utilisez `src/layouts/` :
+   - `<AppShell rail="startups|activity|settings" header={...}>` (`@/layouts/AppShell`) — rend `.app` + `aside.rail` + `main.main` + `.content`.
      `contentStyle` pour un style inline sur `.content` ; `noContent` si la maquette n'a pas de `div.content` (enfants rendus directement dans `main`).
      Le rail actif = celui marqué `class="ri on"` dans la maquette.
-   - En-tête startup (Tajiri + onglets) : `<StartupHeader tab="brand|assets|apps|mkt" back={{ to: paths.X, label: 'Assets' }} right={...} />`.
-     `back` correspond au `a.backic` (retour), `right` = éléments ajoutés dans `.hr` avant la pile de logos.
-   - En-tête studio (« Hub M Studio », Réglages, Activité) : `<StudioHeader title="…" back={...}>{éléments entre le titre et .hr}</StudioHeader>`.
-   - Fil d'Ariane : `<Crumbs items={[{ label: 'Assets', to: paths.P2Assets }, { label: 'Logo' }]} />`.
+   - En-têtes (`@/layouts/headers`) :
+     `<StartupHeader tab="brand|assets|apps|mkt" back={{ to: paths.X, label: 'Assets' }} right={...} />` (Tajiri + onglets ; `back` = le `a.backic`, `right` = éléments ajoutés dans `.hr` avant la pile de logos),
+     `<StudioHeader title="…" back={...}>{éléments entre le titre et .hr}</StudioHeader>` (« Hub M Studio », Activité),
+     `<SettingsHeader tab="general|team|notif|connect" />` (Réglages).
+   - Page de réglages : `<SettingsPage tab="…" maxWidth={760}>` (`@/layouts/SettingsPage`) ; sans `maxWidth`, les enfants sont posés directement dans `.content`.
+   - Page d'une startup avec fil d'Ariane : `<StartupPage tab="…" back={…} crumbs={[…]}>` (`@/layouts/StartupPage`) ; le fil d'Ariane seul : `<Crumbs items={[…]} />` (`@/components/Crumbs`).
+   - Écran en fenêtre modale (sans rail) : `<ModalScreen maxWidth={…}>` + `ModalHeading` / `ModalTitle` / `ModalActions` (`@/layouts/ModalScreen`).
    - Si l'en-tête d'un écran diffère vraiment de ces variantes, écrivez `<header className="hd">…</header>` à la main en réutilisant `HeaderRight`, `BackIcon`.
+   - Avant d'écrire un écran, regardez s'il entre dans un gabarit de `src/templates/` : `FolderListPage` (liste de sous-dossiers), `VersionGridPage` (grille de versions),
+     `AssetViewerPage` (visionneuse + téléchargement), `LogoDetailPage`, `TemplateGalleryPage` (modèles marketing), `AppDetailPage`.
 3. **Liens** : `href="P2Xxx.dc.html"` → `<Link to={paths.P2Xxx}>` (`react-router-dom`, `paths` depuis `@/lib/paths`). Jamais d'URL en dur.
    Ancre `href="#"` ou lien externe → `<a href="…">` normal.
 4. **Logos d'outils** : les `<img src="/_blob/…">` deviennent `<ToolLogo tool="…" />` / `<ToolStack tools={[…]} />` / `<ToolIcon tool="…" size={26} />` (`@/components/ToolLogo`).
    Blobs : `e33007d8…` = drive, `26c18bb6…` = canva, `79ac9ab3…` = figma, `90d82047…` = claude, `a0f87834…` = illustrator.
    Tout autre `/_blob/…` (photo, etc.) : remplacer par un bloc de remplacement `<span className="ph" …/>` de même taille, et le signaler.
 5. **Icônes** : SVG Phosphor (viewBox 0 0 256 256, fill) → `<Ph d="…" size={…} />` ; SVG à trait (viewBox 24, stroke) → `<Stroke d="…" size={…} />`
-   ou `<ChevronRight/>` / `<ChevronLeft/>` (`@/components/Icon`). `PH.grid|history|gear|help|search|plusSquare` existent déjà.
+   ou `<ChevronRight/>` / `<ChevronLeft/>` (`@/components/Icon`). `PH.grid|history|gear|help|search|plusSquare` existent déjà. Les autres chemins vivent dans `ICONS` (`@/lib/icons`) : ajoutez-y un chemin nouveau au lieu de le déclarer dans l'écran.
    Copiez les chemins `d` exactement.
 6. **Logique DC** (`<script type="text/x-dc">` avec `class Component extends DCLogic`) → composant fonction avec `useState`/`useMemo`.
    - `{{x}}` → valeur JS ; `<sc-if value="{{c}}">` → `{c && (…)}` ; `<sc-for list="{{l}}" as="o">` → `{l.map((o, i) => …)}` avec `key`.
    - `onClick="{{fn}}"` → `onClick={fn}` ; `onChange` sur `<select value>` → contrôlé.
    - Les attributs `hint-placeholder-*` sont à ignorer.
    - Garder l'interactivité (onglets, bascules grille/liste, menus, modales, interrupteurs…).
-7. **Données** : extraire les listes répétées dans des constantes typées en haut du fichier puis `.map()` (comme `P2Home.tsx`).
-   Pas de `any`. Composants locaux au fichier autorisés. Ne modifiez **pas** les fichiers partagés (`components/`, `lib/`, `styles/`, `router.tsx`) : si un helper manque, définissez-le localement.
+7. **Données** : extraire les listes répétées dans des constantes typées en haut du fichier puis `.map()` (comme `P2Home.tsx`). Pas de `any`.
+   Ce qui sert à plusieurs écrans vit dans les dossiers partagés, pas dans l'écran : composants dans `components/` (`FolderCard`, `VersionCard`, `TemplateCard`,
+   `PageTitle`, `Choice`, `Detail`, `Toast`, `ViewControls`, `Rows`, `Switch`, `Stepper`, `StartupCard`, `AppCard`, `Device`, `WorkspaceMark`…), données dans `lib/` (`icons.ts`, `palette.ts`, `marketing.ts`, `logo.ts`).
+   Un écran trop long pour rester lisible (brand book, configuration) se découpe dans `components/<écran>/` (`components/brand/`, `components/onboarding/`),
+   ses données dans `lib/` ; l'écran ne garde que l'état et l'assemblage.
+   Un composant local au fichier reste autorisé tant qu'il n'est utilisé que par cet écran ; dès qu'un second écran en a besoin, déplacez-le.
+   N'ajoutez aucun fichier dans `screens/` qui ne soit pas un écran déclaré dans `lib/paths.ts`.
+   Une variante de rendu propre à un écran se traduit par une prop du composant partagé, jamais par une copie.
 8. `<button>` : toujours `type="button"`. `class` → `className`, `for` → `htmlFor`, `tabindex` → `tabIndex`, attributs SVG en camelCase (`stroke-width` → `strokeWidth`).
 9. Ignorer `<helmet>` (polices déjà chargées dans `index.html`) et `support.js`.
 10. Vérifier : `npx tsc -p . --noEmit` depuis `apps/web` doit passer pour vos fichiers.

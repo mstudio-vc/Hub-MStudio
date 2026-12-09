@@ -1,35 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { paths } from '@/lib/paths';
-import { AppShell } from '@/components/Shell';
-import { Ph, PH } from '@/components/Icon';
+import { SettingsPage } from '@/layouts/SettingsPage';
+import { ListHead } from '@/components/Rows';
 import { ToolIcon, type Tool } from '@/components/ToolLogo';
-
-type SettingsTab = 'general' | 'team' | 'notif' | 'connect';
-
-function SettingsHeader({ tab }: { tab: SettingsTab }) {
-  const t = (key: SettingsTab, to: string, label: string) => (
-    <Link className={`tab${tab === key ? ' on' : ''}`} to={to}>{label}</Link>
-  );
-  return (
-    <header className="hd">
-      <span className="name">Réglages</span>
-      <nav className="tabs" aria-label="Réglages">
-        {t('general', paths.P2SetGeneral, 'Général')}
-        {t('team', paths.P2Settings, 'Équipe et accès')}
-        {t('notif', paths.P2SetNotif, 'Notifications')}
-        {t('connect', paths.P2Connect, 'Connexions')}
-      </nav>
-      <div className="hr">
-        <span className="kbar" style={{ minWidth: 220 }}>
-          <Ph d={PH.search} size={16} />
-          <span>Rechercher</span>
-          <span className="kbd">⌘K</span>
-        </span>
-      </div>
-    </header>
-  );
-}
 
 type Src = 'drive' | 'canva' | 'figma' | 'claude';
 type Cfg = { name: string; st: string; mode: string; linkLabel: string; placeholder: string; help: string; col: string; opts: string[]; note: string };
@@ -58,7 +30,7 @@ export default function P2Connect() {
   });
 
   return (
-    <AppShell rail="settings" header={<SettingsHeader tab="connect" />}>
+    <SettingsPage tab="connect">
       <div className="rise" style={{ '--i': 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h1 className="h1" style={{ fontSize: 30 }}>Sources</h1>
         <p className="muted" style={{ margin: 0, maxWidth: 640 }}>Connectez chaque outil une fois, puis associez à chaque startup son dossier.</p>
@@ -83,9 +55,7 @@ export default function P2Connect() {
           </label>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>{c.help}</p>
           <div className="tbl">
-            <div className="row mono" style={{ borderTop: 0, background: 'var(--soft)', minHeight: 40, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-3)' }}>
-              <span style={{ flex: 1 }}>Startup</span><span style={{ flex: 2 }}>{c.col}</span>
-            </div>
+            <ListHead><span style={{ flex: 1 }}>Startup</span><span style={{ flex: 2 }}>{c.col}</span></ListHead>
             {rows.map((r) => (
               <div key={r.s} className="row">
                 <strong style={{ flex: 1 }}>{r.s}</strong>
@@ -100,6 +70,6 @@ export default function P2Connect() {
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>{c.note}</p>
         </section>
       </div>
-    </AppShell>
+    </SettingsPage>
   );
 }

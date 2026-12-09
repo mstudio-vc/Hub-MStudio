@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
-import { AppShell, HeaderRight } from '@/components/Shell';
-import { Ph, PH, ChevronLeft } from '@/components/Icon';
-import { ToolLogo } from '@/components/ToolLogo';
+import { AppShell } from '@/layouts/AppShell';
+import { StartupHeader } from '@/layouts/headers';
+import { Ph, PH } from '@/components/Icon';
+import { PageToolbar } from '@/components/PageTitle';
+import { AppCard } from '@/components/AppCard';
 
 type App = { to: string; name: string; meta: string; preview: ReactNode };
 
@@ -37,47 +39,14 @@ const APPS: App[] = [
   },
 ];
 
-/** En-tête Tajiri : le bouton retour de la maquette porte le titre « Toutes les startups ». */
-function Header() {
-  return (
-    <header className="hd">
-      <Link className="backic" to={paths.P2Home} title="Toutes les startups" aria-label="Toutes les startups"><ChevronLeft /></Link>
-      <span className="hsep" />
-      <span className="name"><span className="tj" style={{ width: 36, height: 36, borderRadius: 10, fontSize: 19 }}>T</span>Tajiri</span>
-      <nav className="tabs" aria-label="Sections">
-        <Link className="tab" to={paths.P2Brand}>Brand book</Link>
-        <Link className="tab" to={paths.P2Assets}>Assets</Link>
-        <Link className="tab on" to={paths.P2Apps}>Applications</Link>
-        <Link className="tab" to={paths.P2Mkt}>Marketing</Link>
-      </nav>
-      <HeaderRight />
-    </header>
-  );
-}
-
 export default function P2Apps() {
   return (
-    <AppShell header={<Header />}>
-      <div className="rise" style={{ '--i': 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <div style={{ flex: '1 1 300px' }}>
-          <h1 className="h1" style={{ fontSize: 28 }}>Applications</h1>
-          <p className="muted" style={{ margin: '4px 0 0' }}>Les interfaces créées dans Claude.</p>
-        </div>
+    <AppShell header={<StartupHeader tab="apps" back={{ to: paths.P2Home, label: 'Toutes les startups' }} />}>
+      <PageToolbar title="Applications" subtitle="Les interfaces créées dans Claude." basis={300}>
         <Link className="btn btn-p" to={paths.P2AddApp}><Ph d={PH.plusSquare} size={16} />Ajouter une application</Link>
-      </div>
+      </PageToolbar>
       <section className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }} aria-label="Applications">
-        {APPS.map((a, i) => (
-          <Link key={a.to} className="card rise" style={{ '--i': i + 1, padding: 14, display: 'flex', flexDirection: 'column', gap: 14 }} to={a.to}>
-            <span className="fprev" style={{ height: 190, background: '#FAF5EA', gap: 8, overflow: 'hidden' }}>{a.preview}</span>
-            <span style={{ padding: '0 6px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>
-                <strong style={{ fontSize: 16 }}>{a.name}</strong><br />
-                <span className="muted" style={{ fontSize: 13 }}>{a.meta}</span>
-              </span>
-              <ToolLogo tool="claude" />
-            </span>
-          </Link>
-        ))}
+        {APPS.map((a, i) => <AppCard key={a.to} to={a.to} name={a.name} meta={a.meta} preview={a.preview} index={i + 1} />)}
       </section>
     </AppShell>
   );

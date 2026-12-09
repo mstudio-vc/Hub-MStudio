@@ -1,21 +1,11 @@
-import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
-import { AppShell, StartupHeader, Crumbs } from '@/components/Shell';
+import { tint } from '@/lib/palette';
 import { Ph } from '@/components/Icon';
+import { Tint } from '@/components/Tint';
+import { VersionCard } from '@/components/VersionCard';
+import { VersionGridPage } from '@/templates/VersionGridPage';
 
-type IconAsset = { name: string; d: string };
-
-/** Couleurs (fond, icône) appliquées en boucle aux cartes. */
-const COLORS: [bg: string, fg: string][] = [
-  ['#0A46B0', '#FFC000'],
-  ['#FFC000', '#0A46B0'],
-  ['#3F9AF2', '#fff'],
-  ['#173060', '#FFC000'],
-  ['#8ED8EA', '#173060'],
-  ['#FAF5EA', '#0A46B0'],
-];
-
-const ICONS: IconAsset[] = [
+const ICON_ASSETS: { name: string; d: string }[] = [
   { name: 'Fork knife', d: 'M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z' },
   { name: 'Receipt', d: 'M216,40H40A16,16,0,0,0,24,56V208a8,8,0,0,0,11.58,7.15L64,200.94l28.42,14.21a8,8,0,0,0,7.16,0L128,200.94l28.42,14.21a8,8,0,0,0,7.16,0L192,200.94l28.42,14.21A8,8,0,0,0,232,208V56A16,16,0,0,0,216,40ZM176,144H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Zm0-32H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Z' },
   { name: 'Storefront', d: 'M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z' },
@@ -32,30 +22,15 @@ const ICONS: IconAsset[] = [
 
 export default function P2AssIconsD() {
   return (
-    <AppShell header={<StartupHeader tab="assets" back={{ to: paths.P2AssIcons, label: 'Icônes' }} />}>
-      <Crumbs items={[{ label: 'Assets', to: paths.P2Assets }, { label: 'Icônes', to: paths.P2AssIcons }, { label: 'Alimentation' }]} />
-      <div className="rise" style={{ '--i': 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h1 className="h1" style={{ fontSize: 28 }}>Alimentation</h1>
-        <p className="muted" style={{ margin: 0 }}>12 icônes pleines · SVG, PNG</p>
-      </div>
-      <section className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }} aria-label="Alimentation">
-        {ICONS.map((ic, i) => {
-          const [bg, fg] = COLORS[i % COLORS.length];
-          return (
-            <Link key={ic.name} className="card rise" style={{ '--i': i, padding: 10, display: 'flex', flexDirection: 'column', gap: 10 }} to={paths.P2AssIconsView}>
-              <span style={{ aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ width: '100%', height: '100%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ph d={ic.d} size={44} />
-                </span>
-              </span>
-              <span style={{ padding: '0 4px 4px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong style={{ fontSize: 14 }}>{ic.name}</strong>
-                <span className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>SVG · PNG</span>
-              </span>
-            </Link>
-          );
-        })}
-      </section>
-    </AppShell>
+    <VersionGridPage parent={{ label: 'Icônes', to: paths.P2AssIcons }} title="Alimentation" subtitle="12 icônes pleines · SVG, PNG" minCol={170}>
+      {ICON_ASSETS.map((ic, i) => {
+        const [bg, fg] = tint(i);
+        return (
+          <VersionCard key={ic.name} i={i} to={paths.P2AssIconsView} name={ic.name} meta="SVG · PNG" aspect="1 / 1">
+            <Tint bg={bg} fg={fg}><Ph d={ic.d} size={44} /></Tint>
+          </VersionCard>
+        );
+      })}
+    </VersionGridPage>
   );
 }

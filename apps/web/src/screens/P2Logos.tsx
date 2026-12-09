@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom';
-import { paths } from '@/lib/paths';
-import { AppShell, StartupHeader, Crumbs } from '@/components/Shell';
-import { ChevronRight } from '@/components/Icon';
 import type { ReactNode } from 'react';
+import { paths } from '@/lib/paths';
+import { FolderCard } from '@/components/FolderCard';
+import { FolderListPage } from '@/templates/FolderListPage';
 
 const kumbh = "'Kumbh Sans', sans-serif";
 
@@ -37,26 +36,10 @@ const types: { to: string; name: string; count: string; preview: ReactNode }[] =
 
 export default function P2Logos() {
   return (
-    <AppShell header={<StartupHeader tab="assets" back={{ to: paths.P2Assets, label: 'Assets' }} />}>
-      <Crumbs items={[{ label: 'Assets', to: paths.P2Assets }, { label: 'Logo' }]} />
-      <div className="rise" style={{ '--i': 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h1 className="h1" style={{ fontSize: 28 }}>Logo</h1>
-        <p className="muted" style={{ margin: 0 }}>4 types de logo</p>
-      </div>
-      <section className="vgrid" aria-label="Types de logo" style={{ paddingTop: 8 }}>
-        {types.map((t, i) => (
-          <Link key={t.to} className="card it fo" style={{ '--i': i }} to={t.to}>
-            <span className="prev" style={{ background: '#fff', border: '1px solid var(--line)' }}>{t.preview}</span>
-            <span className="inf" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong style={{ fontSize: 15 }}>{t.name}</strong>
-                <span className="muted" style={{ fontSize: 13 }}>{t.count}</span>
-              </span>
-              <span className="chev" style={{ marginLeft: 0 }}><ChevronRight size={18} /></span>
-            </span>
-          </Link>
-        ))}
-      </section>
-    </AppShell>
+    <FolderListPage title="Logo" subtitle="4 types de logo" ariaLabel="Types de logo">
+      {types.map((t, i) => (
+        <FolderCard key={t.to} i={i} to={t.to} name={t.name} sub={t.count} frame="open" preview={t.preview} />
+      ))}
+    </FolderListPage>
   );
 }

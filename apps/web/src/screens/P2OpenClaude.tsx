@@ -1,39 +1,9 @@
-import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
+import { ICONS } from '@/lib/icons';
 import { ChevronLeft, Ph } from '@/components/Icon';
 import { ToolLogo } from '@/components/ToolLogo';
-
-const SEND = 'M231.4,44.34s0,.1,0,.15l-58.2,191.94a15.88,15.88,0,0,1-14,11.51q-.69.06-1.38.06a15.86,15.86,0,0,1-14.42-9.15L107,164.15a4,4,0,0,1,.77-4.58l57.92-57.92a8,8,0,0,0-11.31-11.31L96.43,148.26a4,4,0,0,1-4.58.77L17.08,112.64a16,16,0,0,1,2.49-29.8l191.94-58.2.15,0A16,16,0,0,1,231.4,44.34Z';
-
-const SCREENS: { name: string; tall: boolean }[] = [
-  { name: 'Connexion', tall: false },
-  { name: 'Accueil', tall: true },
-  { name: 'Commandes', tall: false },
-  { name: 'Stock', tall: true },
-  { name: 'Profil', tall: false },
-];
-
-const BLOCK: CSSProperties = { borderRadius: 7, background: '#fff', border: '1px solid #E8E1CF', display: 'block' };
-
-function Phone({ name, tall }: { name: string; tall: boolean }) {
-  return (
-    <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: '#4A4A48' }}>{name}</span>
-      <span className="dev" style={{ width: 150, height: 300, borderRadius: 24, boxShadow: '0 10px 26px rgba(0,0,0,0.1)' }}>
-        <span style={{ display: 'flex', alignItems: 'center', minHeight: 30, padding: '0 10px', background: '#0A46B0', color: '#fff', borderRadius: '14px 14px 0 0', fontSize: 11, fontWeight: 800 }}>{name}</span>
-        <span style={{ flex: 1, padding: 9, display: 'flex', flexDirection: 'column', gap: 6, background: '#FAF5EA' }}>
-          <span style={{ ...BLOCK, height: 44, width: '100%' }} />
-          <span style={{ ...BLOCK, height: 12, width: '70%' }} />
-          <span style={{ ...BLOCK, height: 12, width: '90%' }} />
-          {tall && <span style={{ ...BLOCK, height: 52, width: '100%' }} />}
-          <span style={{ marginTop: 'auto', minHeight: 24, borderRadius: 8, background: '#FFC000', display: 'block' }} />
-        </span>
-        <span style={{ minHeight: 22, background: '#fff', borderTop: '1px solid #E8E1CF', display: 'block' }} />
-      </span>
-    </span>
-  );
-}
+import { AppPhone, DOT_GRID, TAJIRI_APP_SCREENS } from '@/components/Device';
 
 export default function P2OpenClaude() {
   return (
@@ -59,8 +29,8 @@ export default function P2OpenClaude() {
               <span className="btn btn-o" role="button" style={{ minHeight: 36 }}>Partager</span>
             </span>
           </div>
-          <div style={{ flex: 1, backgroundColor: '#F2F2F0', backgroundImage: 'radial-gradient(#D2D2CE 1px, transparent 1px)', backgroundSize: '22px 22px', padding: 40, display: 'flex', gap: 28, justifyContent: 'center', alignItems: 'flex-start', overflow: 'hidden' }}>
-            {SCREENS.map((s) => <Phone key={s.name} name={s.name} tall={s.tall} />)}
+          <div style={{ flex: 1, ...DOT_GRID, padding: 40, display: 'flex', gap: 28, justifyContent: 'center', alignItems: 'flex-start', overflow: 'hidden' }}>
+            {TAJIRI_APP_SCREENS.map((s) => <AppPhone key={s.name} name={s.name} tall={s.tall} compact />)}
           </div>
         </section>
         <aside style={{ flex: '0 0 360px', borderLeft: '1px solid var(--line)', display: 'flex', flexDirection: 'column' }}>
@@ -74,7 +44,7 @@ export default function P2OpenClaude() {
           </div>
           <div style={{ padding: '14px 20px 20px', display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--line)' }}>
             <span className="input" style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', alignItems: 'center', color: 'var(--ink-3)', whiteSpace: 'nowrap', overflow: 'hidden' }}>Demandez une modification…</span>
-            <span className="btn btn-p" role="button" style={{ flex: '0 0 44px', width: 44, minHeight: 44, padding: 0, justifyContent: 'center' }}><Ph d={SEND} size={16} /></span>
+            <span className="btn btn-p" role="button" style={{ flex: '0 0 44px', width: 44, minHeight: 44, padding: 0, justifyContent: 'center' }}><Ph d={ICONS.send} size={16} /></span>
           </div>
         </aside>
       </main>
