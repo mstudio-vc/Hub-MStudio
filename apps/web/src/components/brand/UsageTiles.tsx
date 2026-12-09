@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ICONS } from '@/lib/icons';
-import { IN_SITU } from '@/lib/brand';
+import type { BrandBook } from '@/api/types';
 import { Ph } from '@/components/Icon';
 import { Tile, lblDark } from './Tile';
 
@@ -14,14 +14,14 @@ const KIT_ITEMS: { label: ReactNode; key: string }[] = [
   { key: 'pdf', label: 'Brand book · PDF' },
 ];
 
-export function InSituTile() {
+export function InSituTile({ items }: { items: NonNullable<BrandBook['editorial']>['inSitu'] }) {
   return (
     <Tile col={8} row={4} style={{ background: '#fff' }}>
       <span className="lbl" style={lblDark}>La marque en situation</span>
       <span style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, flex: 1 }}>
-        {IN_SITU.map((s) => (
+        {items.map((s) => (
           <span key={s.name} style={{ borderRadius: 16, background: s.bg, color: s.fg, padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <Ph d={s.d} size={30} />
+            <Ph d={ICONS[s.icon]} size={30} />
             <span>
               <strong style={{ fontSize: 14 }}>{s.name}</strong><br />
               <span style={{ fontSize: 12, opacity: 0.85 }}>{s.desc}</span>

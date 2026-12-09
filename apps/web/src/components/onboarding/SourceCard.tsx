@@ -1,9 +1,9 @@
-import type { Consent, SourceKey } from '@/lib/onboarding';
+import type { OnboardingSource, SourceKey } from '@/api/types';
 import { ToolIcon, type Tool } from '@/components/ToolLogo';
 
 /** Carte d'une source à connecter ; une fois connectée, elle affiche le compte, le dossier racine et « Reconnecter ». */
 export function SourceCard({ k, source: s, done: isDone, root, onRoot, onOpen }: {
-  k: SourceKey; source: Consent; done: boolean; root: string; onRoot: (value: string) => void; onOpen: () => void;
+  k: SourceKey; source: OnboardingSource; done: boolean; root: string; onRoot: (value: string) => void; onOpen: () => void;
 }) {
   const label = isDone ? 'Reconnecter' : (k === 'claude' ? 'Ajouter un lien' : 'Connecter');
   return (

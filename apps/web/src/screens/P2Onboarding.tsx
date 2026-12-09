@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
-import { SOURCES, SOURCE_ORDER, type SourceKey } from '@/lib/onboarding';
+import { saveOnboardingSource, useOnboarding } from '@/api/studio';
+import type { SourceKey } from '@/api/types';
 import { ChevronRight } from '@/components/Icon';
 import type { Tool } from '@/components/ToolLogo';
 import { WorkspaceMark } from '@/components/WorkspaceMark';
@@ -9,18 +10,24 @@ import { Stepper } from '@/components/Stepper';
 import { SourceCard } from '@/components/onboarding/SourceCard';
 import { ConsentDialog } from '@/components/onboarding/ConsentDialog';
 
+const SOURCE_ORDER: SourceKey[] = ['drive', 'figma', 'canva', 'claude'];
 const STEPS = ['Connecter les sources', 'Associer les startups', 'Terminer'];
 
 export default function P2Onboarding() {
   const [open, setOpen] = useState<SourceKey | ''>('');
-  const [done, setDone] = useState<Record<SourceKey, boolean>>({ drive: false, figma: false, canva: false, claude: false });
-  const [root, setRoot] = useState<Record<SourceKey, string>>({ drive: 'Dossier partagé « Startups »', figma: 'Équipe M Studio', canva: 'Startups', claude: '' });
+  /* L'état local suit le clic ; chaque changement est aussi envoyé à l'API. */
+  const SOURCES = useOnboarding();
+  const [done, setDone] = useState(() => Object.fromEntries(SOURCE_ORDER.map((k) => [k, SOURCES[k].connected])) as Record<SourceKey, boolean>);
+  const [root, setRoot] = useState(() => Object.fromEntries(SOURCE_ORDER.map((k) => [k, SOURCES[k].root])) as Record<SourceKey, string>);
 
   const count = SOURCE_ORDER.filter((k) => done[k]).length;
 
   const deny = () => setOpen('');
   const allow = () => {
-    if (open) setDone({ ...done, [open]: true });
+    if (open) {
+      setDone({ ...done, [open]: true });
+      void saveOnboardingSource(open, { connected: true });
+    }
     setOpen('');
   };
 
@@ -40,7 +47,7 @@ export default function P2Onboarding() {
         </div>
         <section className="rise" style={{ '--i': 3, display: 'flex', flexDirection: 'column', gap: 12 }} aria-label="Sources">
           {SOURCE_ORDER.map((k) => (
-            <SourceCard key={k} k={k} source={SOURCES[k]} done={done[k]} root={root[k]} onRoot={(v) => setRoot({ ...root, [k]: v })} onOpen={() => setOpen(k)} />
+            <SourceCard key={k} k={k} source={SOURCES[k]} done={done[k]} root={root[k]} onRoot={(v) => { setRoot({ ...root, [k]: v }); void saveOnboardingSource(k, { root: v }); }} onOpen={() => setOpen(k)} />
           ))}
         </section>
         <div style={{ position: 'sticky', bottom: 0, padding: '18px 0 24px', background: 'var(--soft)', borderTop: '1px solid var(--line-2)', display: 'flex', alignItems: 'center', gap: 14, marginTop: 32 }}>

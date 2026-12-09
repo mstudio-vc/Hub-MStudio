@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { paths } from '@/lib/paths';
+import { useTo } from '@/lib/nav';
+import type { Startup } from '@/api/types';
 import { Ph, PH, ChevronLeft } from '@/components/Icon';
 import { ToolStack } from '@/components/ToolLogo';
 
@@ -56,22 +58,22 @@ function HeaderTabs<K extends string>({ label, active, tabs }: { label: string; 
 
 export type StartupTab = 'brand' | 'assets' | 'apps' | 'mkt';
 
-const STARTUP_TABS: { key: StartupTab; to: string; label: string }[] = [
-  { key: 'brand', to: paths.P2Brand, label: 'Brand book' },
-  { key: 'assets', to: paths.P2Assets, label: 'Assets' },
-  { key: 'apps', to: paths.P2Apps, label: 'Applications' },
-  { key: 'mkt', to: paths.P2Mkt, label: 'Marketing' },
-];
-
-/** En-tête d'une startup (Tajiri) avec onglets. */
-export function StartupHeader({ tab, back, right }: { tab?: StartupTab; back?: BackTarget; right?: ReactNode }) {
+/** En-tête de l'espace d'une startup : son nom, ses onglets. */
+export function StartupHeader({ startup, tab, back, right }: { startup: Startup; tab?: StartupTab; back?: BackTarget; right?: ReactNode }) {
+  const to = useTo();
+  const tabs: { key: StartupTab; to: string; label: string }[] = [
+    { key: 'brand', to: to('P2Brand'), label: 'Brand book' },
+    { key: 'assets', to: to('P2Assets'), label: 'Assets' },
+    { key: 'apps', to: to('P2Apps'), label: 'Applications' },
+    { key: 'mkt', to: to('P2Mkt'), label: 'Marketing' },
+  ];
   return (
     <header className="hd">
       <Back back={back} />
       <span className="name">
-        <span className="tj" style={{ width: 36, height: 36, borderRadius: 10, fontSize: 19 }}>T</span>Tajiri
+        <span className="tj" style={{ width: 36, height: 36, borderRadius: 10, fontSize: 19, ...startup.brand.mark }}>{startup.initial}</span>{startup.name}
       </span>
-      <HeaderTabs label="Sections" active={tab} tabs={STARTUP_TABS} />
+      <HeaderTabs label="Sections" active={tab} tabs={tabs} />
       <HeaderRight>{right}</HeaderRight>
     </header>
   );

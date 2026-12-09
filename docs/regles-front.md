@@ -40,13 +40,14 @@ Le hub est un produit du M Studio. Il sert toutes les startups du studio ; aucun
 
 | Dossier (`apps/web/src`) | Contenu | Ce qui n'y va pas |
 | --- | --- | --- |
-| `screens/` | Un fichier par écran déclaré dans `lib/paths.ts` : état de l'écran, données propres, assemblage. | Tout fichier qui n'est pas un écran. |
-| `templates/` | Gabarit de page commun à une famille d'écrans. | Un gabarit utilisé par un seul écran. |
+| `screens/` | Un fichier par écran déclaré dans `lib/paths.ts` : état de l'écran et assemblage. | Tout fichier qui n'est pas un écran ; des données de démonstration. |
+| `templates/` | Gabarit de page commun à une famille d'écrans ; il lit ses données dans `api/`. | Un gabarit utilisé par un seul écran. |
 | `layouts/` | Coque de l'application : rail, en-têtes, pages types, fenêtre modale. | Du contenu d'écran. |
 | `components/` | Composants réutilisables. Sous-dossier `components/<écran>/` pour les morceaux d'un écran trop long (`brand/`, `onboarding/`). | Des données, des appels réseau. |
-| `lib/` | Données partagées, constantes, fonctions pures (`paths`, `icons`, `palette`, `format`…). | Du JSX, des composants. |
+| `lib/` | Constantes de l'interface et fonctions pures (`paths`, `nav`, `icons`, `marketing`, `format`). | Du JSX, des composants, des données d'une startup. |
 | `styles/` | `hubv2.css` (feuille de la maquette) et `global.css` (remise à zéro). | Toute autre feuille de style. |
-| `api/` (à créer avec le backend) | Appels réseau, types des réponses, conversion vers les types du front. | De l'affichage. |
+| `api/` | Seul accès aux données : client HTTP (`http.ts`), lecture avec cache (`resource.ts`), fonctions et hooks par domaine (`startups.ts`, `studio.ts`), types du front (`types.ts`). | De l'affichage. |
+| `mocks/` | Simulation du backend avec MSW : routes interceptées (`handlers.ts`), base en mémoire (`db.ts`), données de démonstration (`seed/`). | Tout code dont l'interface dépend : rien n'importe `mocks/`, sauf `main.tsx`. |
 
 ### Règles
 
@@ -54,7 +55,7 @@ Le hub est un produit du M Studio. Il sert toutes les startups du studio ; aucun
 | --- | --- | --- |
 | A1 | Chaque fichier va dans le dossier du tableau ci-dessus. Pas de nouveau dossier à la racine de `src/` sans accord du studio. | revue |
 | A2 | `screens/` ne contient que des écrans déclarés dans `lib/paths.ts`, et chaque écran déclaré a son fichier. | auto |
-| A3 | Sens des dépendances : `screens` → `templates` → `layouts` → `components` → `lib`. Un fichier n'importe jamais une couche placée avant la sienne dans cette chaîne, et un écran n'importe jamais un autre écran. | auto |
+| A3 | Sens des dépendances : `screens` → `templates` → `layouts` → `components` → `api` → `lib`. Un fichier n'importe jamais une couche placée avant la sienne dans cette chaîne, et un écran n'importe jamais un autre écran. | auto |
 | A4 | Un écran fait 150 lignes au plus, tout autre fichier 300 au plus. Au-delà, on découpe. | auto |
 | A5 | Règle de promotion : un composant local reste dans son écran tant qu'il ne sert qu'à lui ; au deuxième usage, il déménage dans `components/` (ou ses données dans `lib/`). On ne copie jamais. | revue |
 | A6 | Une différence de rendu entre deux écrans se traduit par une prop du composant partagé, avec une valeur par défaut égale au cas le plus courant. | revue |
@@ -66,8 +67,8 @@ Le hub reste une application unique, organisée par dossiers. On n'introduit pas
 
 | Id | Règle | Contrôle |
 | --- | --- | --- |
-| N1 | Aucune URL interne en dur : tous les liens passent par `paths.X` (`@/lib/paths`). | auto |
-| N2 | Ajouter un écran = une ligne dans `lib/paths.ts` + un fichier `screens/<Id>.tsx`. Le routeur ne se modifie pas. | revue |
+| N1 | Aucune URL interne en dur. Dans l'espace d'une startup, un lien se construit avec `useTo()` (`@/lib/nav`), qui reprend les paramètres de la page courante : `to('P2Assets')`, `to('P2AssPhotosD', { folder })`. Hors de cet espace, avec `pathTo('P2Brand', { startup })`. `paths.X` ne sert directement que pour les routes sans paramètre. | auto |
+| N2 | Ajouter un écran = une ligne dans `lib/paths.ts` + un fichier `screens/<Id>.tsx`. Le routeur ne se modifie pas. Les paramètres d'URL admis sont `:startup`, `:folder`, `:item` et `:app?`. | revue |
 | N3 | Une URL publiée ne change pas sans accord du studio (G3) : des liens existent déjà dans des messages et des documents. | revue |
 | N4 | Un nouvel écran est atteignable depuis l'interface. Un écran sans lien entrant se signale dans la demande de fusion. | revue |
 
@@ -86,16 +87,20 @@ Le hub reste une application unique, organisée par dossiers. On n'introduit pas
 
 ## 7. Données et état
 
-Aujourd'hui toutes les données sont des données de démonstration (startup Tajiri) codées en dur. Ces règles préparent l'arrivée du backend sans rien construire d'avance.
+Il n'y a pas encore de backend. L'interface appelle une vraie API HTTP (`/api/…`) et MSW y répond dans le navigateur à partir de `mocks/`. Le jour où le backend existe, on retire la simulation (`VITE_API_MOCK=off`) sans toucher aux écrans. Les écritures simulées vivent en mémoire et sont remises à zéro au rechargement de la page.
 
 | Id | Règle | Contrôle |
 | --- | --- | --- |
-| D1 | Aucun appel réseau dans un écran, un gabarit, un layout ou un composant. Les appels vivront dans `src/api/`. | auto |
-| D2 | Le format des réponses du backend ne sort pas de `src/api/` : on y convertit la réponse vers un type du front, et l'interface ne connaît que ce type. | revue |
-| D3 | Un écran branché sur des données réelles gère ses états : chargement, vide, erreur, accès refusé, envoi en cours (pas de double soumission). | revue |
-| D4 | Les données d'une startup sont des données : dans l'écran ou dans `lib/`, jamais dans un composant partagé. Tajiri est aujourd'hui câblée dans quelques composants de démonstration (`LogoMark`, `Device`) ; on ne branche pas une deuxième startup par copie, on paramètre. | revue |
-| E1 | L'état local d'un écran reste dans l'écran (`useState`). Ce qui doit survivre à un rechargement ou se partager par lien (filtre, onglet, page) va dans l'URL. | revue |
-| E2 | Pas de store global ni de bibliothèque d'état sans décision du studio. | revue |
+| D1 | Aucun appel réseau hors de `src/api/`. Un écran, un gabarit ou un layout lit ses données avec un hook de `api/` (`useStartup()`, `useAssetFolder(kind)`…) et écrit avec une fonction de `api/` (`addAsset`, `saveGeneralSettings`…). | auto |
+| D2 | Rien n'importe `mocks/`, sauf `main.tsx` qui démarre la simulation. Une donnée de démonstration s'ajoute dans `mocks/seed/` et se sert par une route de `mocks/handlers.ts`, jamais dans un écran. | auto |
+| D3 | Un composant de `components/` ne lit pas l'API : il reçoit ses données par props et n'importe de `api/` que des types (`import type`). | auto |
+| D5 | Les types de `api/types.ts` sont ceux du front. Si le backend répond dans un autre format, la conversion se fait dans `api/`, et l'interface ne connaît que le type du front. | revue |
+| D6 | Une route ajoutée à l'API se déclare aux deux endroits dans la même demande de fusion : la fonction ou le hook dans `api/`, la réponse simulée dans `mocks/handlers.ts`. | revue |
+| D7 | Après une écriture, la fonction de `api/` invalide les lectures concernées (`invalidate(prefix)`) ; l'écran ne recharge rien à la main. | revue |
+| D8 | Pendant un chargement, la page précédente reste affichée ; une ressource introuvable ramène à l'accueil. Les états vide, erreur et accès refusé restent à dessiner (M5) avant d'être codés. | revue |
+| D4 | Les couleurs, le nom et la typographie d'une startup viennent de l'API (`startup.brand`) et descendent par props. Aucune couleur de startup en dur dans un composant, un gabarit ou un écran. Seules exceptions : les sections rédigées du brand book de Tajiri (`components/brand/`) et l'écran de référence `P2OpenClaude`. | revue |
+| E1 | L'état local d'un écran reste dans l'écran (`useState`). Ce qui se partage par lien va dans l'URL : la startup, le dossier et l'élément affichés sont des paramètres de route, pas de l'état. | revue |
+| E2 | Pas de store global ni de bibliothèque d'état sans décision du studio : les données serveur passent par `useResource` (`api/resource.ts`). | revue |
 
 ## 8. Code
 
@@ -130,7 +135,7 @@ La conversion d'un écran de maquette en React suit en plus la procédure de `ap
 
 ## 10. Contrôle automatique
 
-`pnpm check` lance le typecheck puis `apps/web/scripts/check-rules.mjs`, qui vérifie A2, A3, A4, I1, N1, S1, D1 et T1. Une erreur fait échouer la commande.
+`pnpm check` lance le typecheck puis `apps/web/scripts/check-rules.mjs`, qui vérifie A2, A3, A4, I1, N1, S1, D1, D2, D3 et T1. Une erreur fait échouer la commande.
 
 Quand une règle « revue » revient souvent en défaut, on l'automatise dans ce script plutôt que de la rappeler.
 
@@ -140,3 +145,5 @@ Quand une règle « revue » revient souvent en défaut, on l'automatise dans ce
 
 - Classes utilisées dans le code mais absentes de `hubv2.css` : `frame`, `frame-url`, `badge`, `dot`.
 - Écrans sans lien entrant : `P2Continue`, `P2OpenClaude` (N4).
+- Les startups autres que Tajiri n'ont pas de contenu dans la maquette : leurs assets, applications et brand book sont générés par `mocks/seed/` à partir de leur carte d'accueil.
+- Un logo ajouté par « Ajouter un asset » ouvre la fiche du logo principal : la maquette ne prévoit pas de fiche pour un logo supplémentaire.

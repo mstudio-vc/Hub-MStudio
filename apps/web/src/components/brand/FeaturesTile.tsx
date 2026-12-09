@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ICONS } from '@/lib/icons';
 import { KUMBH } from '@/lib/logo';
-import { MENU, ORDER } from '@/lib/brand';
+import type { BrandBook } from '@/api/types';
 import { Ph, PH } from '@/components/Icon';
 import { DishArt } from './DishArt';
 import { Tile } from './Tile';
@@ -65,7 +65,9 @@ function PhoneDashboard() {
   );
 }
 
-function PhoneMenu() {
+type Dishes = NonNullable<BrandBook['editorial']>['menu'];
+
+function PhoneMenu({ menu }: { menu: Dishes }) {
   return (
     <div style={phoneFrame(420)}>
       <div style={{ padding: '14px 12px 6px' }}>
@@ -80,7 +82,7 @@ function PhoneMenu() {
       </div>
       <div style={{ padding: '4px 12px', fontSize: 11, fontWeight: 800 }}>Tous les plats</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '6px 12px' }}>
-        {MENU.map((m) => (
+        {menu.map((m) => (
           <div key={m.name} style={{ borderRadius: 14, overflow: 'hidden', background: '#fff', border: '1px solid #EEE' }}>
             <div style={{ height: 62 }}><DishArt dish={m.dish} /></div>
             <div style={{ padding: 6 }}>
@@ -94,14 +96,14 @@ function PhoneMenu() {
   );
 }
 
-function PhoneOrder() {
+function PhoneOrder({ order }: { order: Dishes }) {
   return (
     <div style={phoneFrame(360)}>
       <div style={{ padding: '14px 14px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong style={{ fontFamily: KUMBH, fontSize: 20 }}>12 380</strong>
         <span style={{ background: '#0A46B0', color: '#fff', borderRadius: 12, padding: '5px 10px', fontSize: 10, fontWeight: 700 }}>Table 4</span>
       </div>
-      {ORDER.map((o) => (
+      {order.map((o) => (
         <div key={o.name} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderTop: '1px solid #F0F0F0' }}>
           <span style={{ width: 34, height: 34, borderRadius: 9, overflow: 'hidden' }}><DishArt dish={o.dish} small /></span>
           <span style={{ flex: 1, fontSize: 11, fontWeight: 700 }}>{o.name}</span>
@@ -131,7 +133,7 @@ function PhonePayment() {
   );
 }
 
-export function FeaturesTile() {
+export function FeaturesTile({ menu, order }: { menu: Dishes; order: Dishes }) {
   const storeTag: CSSProperties = { background: '#0F0F0F', color: '#fff', borderColor: '#0F0F0F' };
   return (
     <Tile col={12} row={8} style={{ background: '#FFC000', borderColor: '#FFC000', padding: '28px 32px' }}>
@@ -144,8 +146,8 @@ export function FeaturesTile() {
       </span>
       <span style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, flex: 1, alignItems: 'end' }}>
         <Feature phone={<PhoneDashboard />} caption={<FeatureCaption d={ICONS.chart} title="Rapports en un clic" text="Des décisions basées sur des données." />} />
-        <Feature phone={<PhoneMenu />} caption={<FeatureCaption d={ICONS.bowl} title="Menu clair" text="Tous les plats, un bouton pour ajouter." />} />
-        <Feature phone={<PhoneOrder />} caption={<FeatureCaption d={ICONS.receipt} title="Prise de commande simple" text="Rapide, directement sur le téléphone." />} />
+        <Feature phone={<PhoneMenu menu={menu} />} caption={<FeatureCaption d={ICONS.bowl} title="Menu clair" text="Tous les plats, un bouton pour ajouter." />} />
+        <Feature phone={<PhoneOrder order={order} />} caption={<FeatureCaption d={ICONS.receipt} title="Prise de commande simple" text="Rapide, directement sur le téléphone." />} />
         <Feature phone={<PhonePayment />} caption={<FeatureCaption d={ICONS.card} title="Paiements locaux" text="Adaptés aux réalités africaines." />} />
       </span>
     </Tile>

@@ -1,21 +1,34 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { paths } from '@/lib/paths';
+import { useTo } from '@/lib/nav';
+import { addApp, useStartup, useStartups } from '@/api/startups';
 import { ModalActions, ModalScreen, ModalTitle } from '@/layouts/ModalScreen';
 import { ToolLogo } from '@/components/ToolLogo';
 
 const TITLES = ['Coller le lien de l’artefact', 'Détails de l’application', 'Application ajoutée'];
 const TYPES = ['Application mobile', 'Interface web', 'Site web', 'Prototype'];
-const STARTUPS = ['Tajiri', 'Waribei', 'Revvo', 'Yelema'];
 
 const Sep = () => <span style={{ width: 36, height: 2, background: 'var(--line-2)' }} />;
 
 export default function P2AddApp() {
+  const to = useTo();
+  const current = useStartup();
+  const all = useStartups();
+  /* La maquette propose les quatre premières startups ; la startup courante y figure toujours. */
+  const choices = all.slice(0, 4).some((s) => s.slug === current.slug) ? all.slice(0, 4) : [current, ...all.slice(0, 3)];
   const [step, setStep] = useState(1);
   const [link, setLink] = useState('');
   const [name, setName] = useState('Nouvelle application');
   const [type, setType] = useState(TYPES[0]);
-  const [startup, setStartup] = useState(STARTUPS[0]);
+  const [startup, setStartup] = useState(current.name);
+
+  const next = async () => {
+    if (step === 2) {
+      const target = choices.find((s) => s.name === startup) ?? current;
+      await addApp(target.slug, { name, type, link });
+    }
+    setStep(step + 1);
+  };
 
   return (
     <ModalScreen maxWidth={640}>
@@ -58,7 +71,7 @@ export default function P2AddApp() {
             </label>
             <label className="field" htmlFor="su">Startup
               <select id="su" className="input" value={startup} onChange={(e) => setStartup(e.target.value)}>
-                {STARTUPS.map((s) => <option key={s}>{s}</option>)}
+                {choices.map((s) => <option key={s.slug}>{s.name}</option>)}
               </select>
             </label>
           </div>
@@ -73,8 +86,8 @@ export default function P2AddApp() {
 
       <ModalActions>
         {step === 2 && <button type="button" className="btn btn-g" onClick={() => setStep(1)}>Retour</button>}
-        <Link className="btn btn-g" to={paths.P2Apps}>{step === 3 ? 'Voir les applications' : 'Annuler'}</Link>
-        {step < 3 && <button type="button" className="btn btn-p" onClick={() => setStep(step + 1)}>{step === 1 ? 'Détecter' : 'Ajouter'}</button>}
+        <Link className="btn btn-g" to={to('P2Apps')}>{step === 3 ? 'Voir les applications' : 'Annuler'}</Link>
+        {step < 3 && <button type="button" className="btn btn-p" onClick={next}>{step === 1 ? 'Détecter' : 'Ajouter'}</button>}
       </ModalActions>
     </ModalScreen>
   );

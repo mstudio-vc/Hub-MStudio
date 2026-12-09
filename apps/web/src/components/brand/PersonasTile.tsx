@@ -1,5 +1,5 @@
 import { ICONS } from '@/lib/icons';
-import { PERSONAS } from '@/lib/brand';
+import type { Persona } from '@/api/types';
 import { Ph } from '@/components/Icon';
 import { Tile, lblDark } from './Tile';
 
@@ -16,12 +16,12 @@ function PersonaList({ title, items, color, d }: { title: string; items: string[
   );
 }
 
-export function PersonasTile() {
+export function PersonasTile({ personas }: { personas: Persona[] }) {
   return (
     <Tile col={12} row={6} style={{ background: '#FAF5EA', borderColor: '#E8E1CF', padding: 24 }}>
       <span className="lbl" style={lblDark}>Personas</span>
       <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, flex: 1, alignItems: 'stretch' }}>
-        {PERSONAS.map((p) => (
+        {personas.map((p) => (
           <span key={p.ini} style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 22, borderRadius: 22, background: '#fff', border: '1px solid #ECE5D4' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <span style={{ width: 56, height: 56, borderRadius: '50%', background: p.bg, color: p.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Kumbh Sans, sans-serif', fontWeight: 800, fontSize: 24, flex: '0 0 56px' }}>{p.ini}</span>

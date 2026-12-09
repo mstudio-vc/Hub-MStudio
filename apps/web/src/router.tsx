@@ -20,9 +20,15 @@ function Root() {
   );
 }
 
+/** Une ressource introuvable (startup, dossier ou application inconnus) ramène à l'accueil. */
+function Missing() {
+  return <Navigate to={paths.P2Home} replace />;
+}
+
 export const router = createBrowserRouter([
   {
     element: <Root />,
+    errorElement: <Missing />,
     children: [
       ...(Object.keys(paths) as ScreenId[]).map((id) => ({ path: paths[id], element: screen(id) })),
       { path: '*', element: <Navigate to={paths.P2Home} replace /> },

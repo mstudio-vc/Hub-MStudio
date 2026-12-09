@@ -1,6 +1,9 @@
+import { generatePath } from 'react-router-dom';
+
 /**
  * Correspondance écran de maquette (fichier .dc.html) → route React.
- * Dans les écrans, utilisez toujours `paths.P2Xxx` plutôt qu'une URL en dur.
+ * Les segments `:startup`, `:folder`, `:item` et `:app?` sont des paramètres.
+ * Dans les écrans, construisez toujours les liens avec `useTo()` (`@/lib/nav`) ou `pathTo`, jamais avec une URL en dur.
  */
 export const paths = {
   // Démarrage
@@ -8,64 +11,64 @@ export const paths = {
   P2Home: '/',
   P2Activity: '/activite',
 
-  // Startup Tajiri
-  P2Brand: '/tajiri/brand-book',
-  P2Assets: '/tajiri/assets',
-  P2AddAsset: '/tajiri/assets/ajouter',
+  // Espace d'une startup (`:startup` = son identifiant, ex. tajiri)
+  P2Brand: '/:startup/brand-book',
+  P2Assets: '/:startup/assets',
+  P2AddAsset: '/:startup/assets/ajouter',
 
-  P2Logos: '/tajiri/assets/logo',
-  P2Logo1: '/tajiri/assets/logo/principal',
-  P2Logo2: '/tajiri/assets/logo/horizontal',
-  P2Logo3: '/tajiri/assets/logo/vertical',
-  P2Logo4: '/tajiri/assets/logo/icone',
+  P2Logos: '/:startup/assets/logo',
+  P2Logo1: '/:startup/assets/logo/principal',
+  P2Logo2: '/:startup/assets/logo/horizontal',
+  P2Logo3: '/:startup/assets/logo/vertical',
+  P2Logo4: '/:startup/assets/logo/icone',
 
-  P2AssPhotos: '/tajiri/assets/photos',
-  P2AssPhotosD: '/tajiri/assets/photos/equipe-en-salle',
-  P2AssPhotoView: '/tajiri/assets/photos/equipe-en-salle/photo',
+  P2AssPhotos: '/:startup/assets/photos',
+  P2AssPhotosD: '/:startup/assets/photos/:folder',
+  P2AssPhotoView: '/:startup/assets/photos/:folder/:item',
 
-  P2AssIllus: '/tajiri/assets/illustrations',
-  P2AssIllusD: '/tajiri/assets/illustrations/cuisine',
-  P2AssIllusView: '/tajiri/assets/illustrations/cuisine/illustration',
+  P2AssIllus: '/:startup/assets/illustrations',
+  P2AssIllusD: '/:startup/assets/illustrations/:folder',
+  P2AssIllusView: '/:startup/assets/illustrations/:folder/:item',
 
-  P2AssPatterns: '/tajiri/assets/patterns',
-  P2AssPatternsD: '/tajiri/assets/patterns/rayures',
-  P2AssPatternsView: '/tajiri/assets/patterns/rayures/pattern',
+  P2AssPatterns: '/:startup/assets/patterns',
+  P2AssPatternsD: '/:startup/assets/patterns/:folder',
+  P2AssPatternsView: '/:startup/assets/patterns/:folder/:item',
 
-  P2AssIcons: '/tajiri/assets/icones',
-  P2AssIconsD: '/tajiri/assets/icones/alimentation',
-  P2AssIconsView: '/tajiri/assets/icones/alimentation/icone',
+  P2AssIcons: '/:startup/assets/icones',
+  P2AssIconsD: '/:startup/assets/icones/:folder',
+  P2AssIconsView: '/:startup/assets/icones/:folder/:item',
 
-  P2AssFonts: '/tajiri/assets/typographies',
-  P2AssFontsD: '/tajiri/assets/typographies/kumbh-sans',
-  P2AssFontsView: '/tajiri/assets/typographies/kumbh-sans/police',
+  P2AssFonts: '/:startup/assets/typographies',
+  P2AssFontsD: '/:startup/assets/typographies/:folder',
+  P2AssFontsView: '/:startup/assets/typographies/:folder/:item',
 
-  P2AssDocs: '/tajiri/assets/documents',
-  P2AssDocsD: '/tajiri/assets/documents/brand-book',
-  P2AssDocsView: '/tajiri/assets/documents/brand-book/document',
+  P2AssDocs: '/:startup/assets/documents',
+  P2AssDocsD: '/:startup/assets/documents/:folder',
+  P2AssDocsView: '/:startup/assets/documents/:folder/:item',
 
-  P2AssVideos: '/tajiri/assets/videos',
-  P2AssVideosD: '/tajiri/assets/videos/intros',
-  P2AssVideosView: '/tajiri/assets/videos/intros/video',
+  P2AssVideos: '/:startup/assets/videos',
+  P2AssVideosD: '/:startup/assets/videos/:folder',
+  P2AssVideosView: '/:startup/assets/videos/:folder/:item',
 
   // Applications
-  P2Apps: '/tajiri/applications',
-  P2App: '/tajiri/applications/mobile',
-  P2AppAdmin: '/tajiri/applications/back-office',
-  P2AppSite: '/tajiri/applications/site-web',
-  P2AddApp: '/tajiri/applications/ajouter',
-  P2Continue: '/tajiri/applications/continuer-dans-claude',
+  P2Apps: '/:startup/applications',
+  P2App: '/:startup/applications/mobile/:app?',
+  P2AppAdmin: '/:startup/applications/back-office/:app?',
+  P2AppSite: '/:startup/applications/site-web/:app?',
+  P2AddApp: '/:startup/applications/ajouter',
+  P2Continue: '/:startup/applications/continuer-dans-claude',
   P2OpenClaude: '/reference/claude',
 
   // Marketing
-  P2Mkt: '/tajiri/marketing',
-  P2Mkt1: '/tajiri/marketing/publicite',
-  P2Mkt2: '/tajiri/marketing/emailing',
-  P2Mkt3: '/tajiri/marketing/video-et-motion',
-  P2MktSocial: '/tajiri/marketing/reseaux-sociaux',
-  P2MktPrint: '/tajiri/marketing/print',
-  P2Mkt4: '/tajiri/marketing/packaging-et-signaletique',
-  P2Mkt5: '/tajiri/marketing/evenementiel',
-  P2Mkt6: '/tajiri/marketing/presse-et-lancement',
+  P2Mkt: '/:startup/marketing',
+  P2Mkt1: '/:startup/marketing/publicite',
+  P2Mkt2: '/:startup/marketing/emailing',
+  P2Mkt3: '/:startup/marketing/video-et-motion',
+  P2MktSocial: '/:startup/marketing/reseaux-sociaux',
+  P2MktPrint: '/:startup/marketing/print',
+  P2Mkt4: '/:startup/marketing/packaging-et-signaletique',
+  P2Mkt5: '/:startup/marketing/evenementiel',
+  P2Mkt6: '/:startup/marketing/presse-et-lancement',
 
   // Réglages
   P2SetGeneral: '/reglages',
@@ -75,3 +78,8 @@ export const paths = {
 } as const;
 
 export type ScreenId = keyof typeof paths;
+
+export type PathParams = { startup?: string; folder?: string; item?: string; app?: string };
+
+/** URL d'un écran, paramètres remplis. Lève une erreur si un paramètre obligatoire manque. */
+export const pathTo = (id: ScreenId, params: PathParams = {}): string => generatePath(paths[id], params);

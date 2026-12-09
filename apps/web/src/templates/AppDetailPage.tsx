@@ -1,5 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { paths } from '@/lib/paths';
+import { useTo } from '@/lib/nav';
+import { useApp, useStartup } from '@/api/startups';
+import type { AppKind, Brand } from '@/api/types';
 import { ICONS } from '@/lib/icons';
 import { StartupPage } from '@/layouts/StartupPage';
 import { Ph } from '@/components/Icon';
@@ -10,16 +12,22 @@ import { DOT_GRID } from '@/components/Device';
 /** Toile pointillée sur laquelle sont posés les écrans de l'application. */
 const CANVAS: CSSProperties = { height: 520, position: 'relative', ...DOT_GRID, padding: '34px 40px', display: 'flex', gap: 32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' };
 
-/** Page de détail d'une application : titre, menu Télécharger, lien Claude, aperçu des écrans (`children`). */
-export function AppDetailPage({ title, claudeUrl, children }: { title: string; claudeUrl: string; children: ReactNode }) {
+/**
+ * Page de détail d'une application : titre, menu Télécharger, lien Claude, aperçu des écrans.
+ * `kind` désigne l'application par défaut de ce type ; `children` dessine ses écrans aux couleurs de la marque.
+ */
+export function AppDetailPage({ kind, children }: { kind: AppKind; children: (brand: Brand) => ReactNode }) {
+  const to = useTo();
+  const { brand } = useStartup();
+  const { title, claudeUrl } = useApp(kind);
   const [toast, setToast] = useState('');
   const [menuDl, setMenuDl] = useState(false);
   const pick = (m: string) => { setToast(m); setMenuDl(false); };
   return (
     <StartupPage
       tab="apps"
-      back={{ to: paths.P2Apps, label: 'Applications' }}
-      crumbs={[{ label: 'Applications', to: paths.P2Apps }, { label: title }]}
+      back={{ to: to('P2Apps'), label: 'Applications' }}
+      crumbs={[{ label: 'Applications', to: to('P2Apps') }, { label: title }]}
     >
       <div className="rise" style={{ '--i': 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 6 }}>
@@ -42,7 +50,7 @@ export function AppDetailPage({ title, claudeUrl, children }: { title: string; c
       <Toast bordered>{toast}</Toast>
       <section className="rise" style={{ '--i': 1 }} aria-label="Aperçu de l’artefact">
         <div className="frame" style={{ boxShadow: '0 16px 48px rgba(0,0,0,0.1)' }}>
-          <div style={CANVAS}>{children}</div>
+          <div style={CANVAS}>{children(brand)}</div>
         </div>
       </section>
     </StartupPage>
