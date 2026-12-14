@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { createBrowserRouter, Navigate, Outlet, ScrollRestoration } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, Navigate, Outlet, ScrollRestoration } from 'react-router-dom';
 import { paths, type ScreenId } from './lib/paths';
 
 const modules = import.meta.glob<{ default: ComponentType }>('./screens/*.tsx');
@@ -20,7 +20,10 @@ function Root() {
   );
 }
 
-export const router = createBrowserRouter([
+// Aperçu hébergé (artifact) : routage par hash, car le serveur ne connaît pas les URL de l'app.
+const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
+
+export const router = createRouter([
   {
     element: <Root />,
     children: [
