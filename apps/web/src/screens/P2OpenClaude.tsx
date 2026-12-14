@@ -1,21 +1,27 @@
 import { Link } from 'react-router-dom';
-import { paths } from '@/lib/paths';
+import { pathTo } from '@/lib/paths';
+import { useStartupById } from '@/api/startups';
 import { ICONS } from '@/lib/icons';
 import { ChevronLeft, Ph } from '@/components/Icon';
 import { ToolLogo } from '@/components/ToolLogo';
-import { AppPhone, DOT_GRID, TAJIRI_APP_SCREENS } from '@/components/Device';
+import { APP_SCREENS, AppPhone, DOT_GRID } from '@/components/Device';
+
+/** Cet écran de référence montre l'application de la startup de démonstration ouverte dans Claude. */
+const DEMO = 'tajiri';
 
 export default function P2OpenClaude() {
+  const { brand } = useStartupById(DEMO);
+  const back = pathTo('P2App', { startup: DEMO });
   return (
     <div className="app" style={{ flexDirection: 'column', minHeight: '100vh', background: '#E9E9E7' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, padding: '10px 16px 0', background: '#D9D9D6' }}>
-        <Link to={paths.P2App} style={{ padding: '8px 16px', borderRadius: '10px 10px 0 0', fontSize: 13, color: '#4A4A48' }}>Hub M Studio</Link>
+        <Link to={back} style={{ padding: '8px 16px', borderRadius: '10px 10px 0 0', fontSize: 13, color: '#4A4A48' }}>Hub M Studio</Link>
         <span style={{ padding: '8px 16px', borderRadius: '10px 10px 0 0', background: '#fff', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
           <ToolLogo tool="claude" />Application Tajiri · Claude
         </span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', background: '#fff', borderBottom: '1px solid var(--line)' }}>
-        <Link className="backic" to={paths.P2App} aria-label="Retour au hub" title="Retour au hub"><ChevronLeft /></Link>
+        <Link className="backic" to={back} aria-label="Retour au hub" title="Retour au hub"><ChevronLeft /></Link>
         <span className="frame-url" style={{ maxWidth: 560 }}>claude.ai/artifact/application-tajiri</span>
       </div>
       <main style={{ flex: 1, display: 'flex', minHeight: 0, background: '#fff' }}>
@@ -30,7 +36,7 @@ export default function P2OpenClaude() {
             </span>
           </div>
           <div style={{ flex: 1, ...DOT_GRID, padding: 40, display: 'flex', gap: 28, justifyContent: 'center', alignItems: 'flex-start', overflow: 'hidden' }}>
-            {TAJIRI_APP_SCREENS.map((s) => <AppPhone key={s.name} name={s.name} tall={s.tall} compact />)}
+            {APP_SCREENS.map((s) => <AppPhone key={s.name} brand={brand} name={s.name} tall={s.tall} compact />)}
           </div>
         </section>
         <aside style={{ flex: '0 0 360px', borderLeft: '1px solid var(--line)', display: 'flex', flexDirection: 'column' }}>

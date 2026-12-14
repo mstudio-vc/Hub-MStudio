@@ -1,23 +1,25 @@
 import { ICONS } from '@/lib/icons';
 import { KUMBH } from '@/lib/logo';
-import { CODES, ICON_TILES, PHOTOS } from '@/lib/brand';
+import type { BrandBook, Identity } from '@/api/types';
 import { Ph, PH } from '@/components/Icon';
 import { BrandMark } from '@/components/LogoMark';
 import { Tile, lblDark, lblLight } from './Tile';
 
 /* Tuiles du système graphique : icônes, motif, photo, usage du logo, codes, hiérarchie, composants, grille, mouvement. */
 
-export function IconsTile() {
+type Editorial = NonNullable<BrandBook['editorial']>;
+
+export function IconsTile({ tiles }: { tiles: Editorial['iconTiles'] }) {
   return (
     <Tile col={4} row={4} style={{ background: '#fff' }}>
       <span className="lbl" style={lblDark}>Icônes pleines</span>
       <span style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, flex: 1 }}>
-        {ICON_TILES.map((t, i) => (
+        {tiles.map((t, i) => (
           <span key={i}
             style={{ borderRadius: 14, background: t.bg, color: t.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform 200ms var(--ease)' }}
             onMouseOver={(e) => { e.currentTarget.style.transform = 'scale(1.08)'; }}
             onMouseOut={(e) => { e.currentTarget.style.transform = 'none'; }}>
-            <Ph d={t.d} size={28} />
+            <Ph d={ICONS[t.icon]} size={28} />
           </span>
         ))}
       </span>
@@ -35,12 +37,12 @@ export function PatternTile() {
   );
 }
 
-export function PhotosTile() {
+export function PhotosTile({ photos }: { photos: Editorial['photos'] }) {
   return (
     <Tile col={5} row={4} style={{ background: '#fff' }}>
       <span className="lbl" style={lblDark}>Direction photo · à fournir</span>
       <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, flex: 1 }}>
-        {PHOTOS.map((p) => (
+        {photos.map((p) => (
           <span key={p.name} style={{ border: '1.5px dashed #BDBDB8', borderRadius: 14, background: 'repeating-linear-gradient(135deg, #F7F7F6 0 12px, #EFEFEE 12px 24px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#6B6B68', fontSize: 12, textAlign: 'center' }}>
             <Ph d={ICONS.camera} size={22} />
             <strong style={{ color: '#0F0F0F' }}>{p.name}</strong>
@@ -52,13 +54,13 @@ export function PhotosTile() {
   );
 }
 
-export function LogoUsageTile() {
+export function LogoUsageTile({ s }: { s: Identity }) {
   return (
     <Tile col={4} row={4} style={{ background: '#fff' }}>
       <span className="lbl" style={lblDark}>Logo · usage</span>
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
         <span style={{ padding: 14, border: '1.5px dashed #9A9A96', borderRadius: 12, position: 'relative' }}>
-          <BrandMark box={46} radius={11} font={28} />
+          <BrandMark s={s} box={46} radius={11} font={28} />
         </span>
       </span>
       <span style={{ fontSize: 12, lineHeight: 1.4, color: 'rgba(0,0,0,0.65)' }}>Zone de protection : la moitié du logo. Taille minimale : 24 px. Ne pas déformer, ni changer les couleurs.</span>
@@ -66,12 +68,12 @@ export function LogoUsageTile() {
   );
 }
 
-export function CodesTile() {
+export function CodesTile({ codes }: { codes: Editorial['codes'] }) {
   return (
     <Tile col={4} row={4} style={{ background: '#fff' }}>
       <span className="lbl" style={lblDark}>Couleurs · codes</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'center' }}>
-        {CODES.map((c) => (
+        {codes.map((c) => (
           <span key={c.hex} style={{ display: 'grid', gridTemplateColumns: '22px 1fr 1fr', gap: 8, alignItems: 'center', fontSize: 12 }}>
             <span style={{ width: 22, height: 22, borderRadius: 6, background: c.hex, border: '1px solid #E8E1CF' }} />
             <span className="mono">{c.hex}</span>

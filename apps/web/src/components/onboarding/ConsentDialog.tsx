@@ -1,11 +1,11 @@
 import { ICONS } from '@/lib/icons';
-import type { Consent } from '@/lib/onboarding';
+import type { OnboardingSource } from '@/api/types';
 import { Ph } from '@/components/Icon';
 import { ToolIcon, type Tool } from '@/components/ToolLogo';
 import { WorkspaceMark } from '@/components/WorkspaceMark';
 
 /** Fenêtre d'autorisation simulée d'une source (OAuth, ou saisie d'un lien pour Claude). */
-export function ConsentDialog({ tool, consent: c, onDeny, onAllow }: { tool: Tool; consent: Consent; onDeny: () => void; onAllow: () => void }) {
+export function ConsentDialog({ tool, consent: c, onDeny, onAllow }: { tool: Tool; consent: OnboardingSource; onDeny: () => void; onAllow: () => void }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,15,15,0.5)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '56px 32px 32px', zIndex: 50 }}>
       <div className="pop" role="dialog" aria-label="Fenêtre d’autorisation" style={{ width: '100%', maxWidth: 460, maxHeight: 'calc(100vh - 88px)', overflow: 'auto', background: '#fff', borderRadius: 16, boxShadow: '0 24px 64px rgba(0,0,0,0.3)' }}>

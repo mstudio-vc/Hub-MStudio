@@ -1,11 +1,12 @@
 import { ICONS } from './icons';
 import { paths, type ScreenId } from './paths';
 
-export type MktFamily = { id: ScreenId; to: string; name: string; desc: string; icon: string; domaine: string[] };
+/** Famille de modèles : `slug` est son identifiant dans l'API et le dernier segment de son URL. */
+export type MktFamily = { id: ScreenId; slug: string; name: string; desc: string; icon: string; domaine: string[] };
 
 export const MKT_DOMAINES = ['Digital', 'Print', 'Événementiel', 'Communication'] as const;
 
-const family = (id: ScreenId, name: string, desc: string, domaine: string, icon: string): MktFamily => ({ id, to: paths[id], name, desc, icon, domaine: [domaine] });
+const family = (id: ScreenId, name: string, desc: string, domaine: string, icon: string): MktFamily => ({ id, slug: paths[id].split('/').pop()!, name, desc, icon, domaine: [domaine] });
 
 /** Familles de modèles marketing, dans l'ordre d'affichage. */
 export const MKT_FAMILIES: MktFamily[] = [

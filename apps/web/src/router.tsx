@@ -20,12 +20,18 @@ function Root() {
   );
 }
 
+/** Une ressource introuvable (startup, dossier ou application inconnus) ramène à l'accueil. */
+function Missing() {
+  return <Navigate to={paths.P2Home} replace />;
+}
+
 // Aperçu hébergé (artifact) : routage par hash, car le serveur ne connaît pas les URL de l'app.
 const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
 
 export const router = createRouter([
   {
     element: <Root />,
+    errorElement: <Missing />,
     children: [
       ...(Object.keys(paths) as ScreenId[]).map((id) => ({ path: paths[id], element: screen(id) })),
       { path: '*', element: <Navigate to={paths.P2Home} replace /> },

@@ -1,33 +1,26 @@
 import { useState } from 'react';
+import { saveSourceAssociation, useSourcesSettings } from '@/api/studio';
+import type { SourceKey } from '@/api/types';
 import { SettingsPage } from '@/layouts/SettingsPage';
 import { ListHead } from '@/components/Rows';
 import { ToolIcon, type Tool } from '@/components/ToolLogo';
 
-type Src = 'drive' | 'canva' | 'figma' | 'claude';
-type Cfg = { name: string; st: string; mode: string; linkLabel: string; placeholder: string; help: string; col: string; opts: string[]; note: string };
-
-const STARTUPS = ['Tajiri', 'Waribei', 'Revvo', 'Yelema', 'Flot'];
-const ORDER: Src[] = ['drive', 'canva', 'figma', 'claude'];
-
-const CFG: Record<Src, Cfg> = {
-  drive: { name: 'Google Drive', st: 'Connecté', mode: 'API', linkLabel: 'Lien du dossier Drive ou adresse MCP', placeholder: 'https://drive.google.com/drive/folders/…', help: 'Collez un lien : le hub détecte les dossiers, puis vous choisissez celui de chaque startup.', col: 'Dossier Drive', opts: STARTUPS.map((s) => 'Studio / Startups / ' + s), note: 'Une startup ne voit que son dossier.' },
-  canva: { name: 'Canva', st: 'Connecté', mode: 'API', linkLabel: 'Lien du dossier ou de l’équipe Canva', placeholder: 'https://www.canva.com/folder/…', help: 'Collez un lien : le hub détecte les dossiers Canva disponibles.', col: 'Dossier Canva', opts: STARTUPS.map((s) => 'Startups / ' + s), note: 'Les modèles marketing viennent de ce dossier.' },
-  figma: { name: 'Figma', st: 'Connecté', mode: 'API', linkLabel: 'Lien de l’équipe ou du projet Figma', placeholder: 'https://www.figma.com/files/team/…', help: 'Collez un lien : le hub détecte les projets Figma.', col: 'Projet Figma', opts: STARTUPS.map((s) => 'Projet « ' + s + ' »'), note: 'Les logos et chartes viennent de ce projet.' },
-  claude: { name: 'Claude', st: 'Par lien', mode: 'Lien · MCP', linkLabel: 'Lien d’un artefact ou adresse MCP', placeholder: 'https://claude.ai/…', help: 'À valider avec la tech : on ajoute chaque application par son lien publié.', col: 'Application', opts: ['Application Tajiri', 'Application Waribei'], note: 'Chaque application apparaît dans le menu Applications de sa startup.' },
-};
+const ORDER: SourceKey[] = ['drive', 'canva', 'figma', 'claude'];
 
 export default function P2Connect() {
-  const [src, setSrc] = useState<Src>('drive');
+  const { startups, sources } = useSourcesSettings();
+  const [src, setSrc] = useState<SourceKey>('drive');
   const [link, setLink] = useState('');
   const [assoc, setAssoc] = useState<Record<string, string>>({});
 
-  const c = CFG[src];
+  const c = sources[src];
   const key = (s: string) => src + ':' + s;
-  const rows = STARTUPS.map((s, k) => {
-    const def = src === 'claude' ? (k === 0 ? 'Application Tajiri' : k === 1 ? 'Application Waribei' : '') : c.opts[k];
-    const stored = assoc[key(s)];
-    return { s, value: stored !== undefined ? stored : def, options: ['', ...c.opts] };
-  });
+  /* La valeur choisie s'affiche tout de suite ; l'API est mise à jour en arrière-plan. */
+  const rows = startups.map((s) => ({ s, value: assoc[key(s)] ?? c.assoc[s], options: ['', ...c.options] }));
+  const associate = (s: string, value: string) => {
+    setAssoc({ ...assoc, [key(s)]: value });
+    void saveSourceAssociation(src, s, value);
+  };
 
   return (
     <SettingsPage tab="connect">
@@ -40,8 +33,8 @@ export default function P2Connect() {
           {ORDER.map((k) => (
             <button key={k} type="button" className={src === k ? 'si on' : 'si'} style={{ border: 0, background: 'transparent', textAlign: 'left', width: '100%', minHeight: 52 }} onClick={() => setSrc(k)}>
               <span className="lgt" style={{ width: 34, height: 34 }}><ToolIcon tool={k as Tool} /></span>
-              <span style={{ flex: 1 }}>{CFG[k].name}</span>
-              <span className="mono" style={{ fontSize: 11 }}>{CFG[k].st}</span>
+              <span style={{ flex: 1 }}>{sources[k].name}</span>
+              <span className="mono" style={{ fontSize: 11 }}>{sources[k].st}</span>
             </button>
           ))}
         </nav>
@@ -60,7 +53,7 @@ export default function P2Connect() {
               <div key={r.s} className="row">
                 <strong style={{ flex: 1 }}>{r.s}</strong>
                 <span style={{ flex: 2 }}>
-                  <select className="input" aria-label={`${c.col} : ${r.s}`} value={r.value} onChange={(e) => setAssoc({ ...assoc, [key(r.s)]: e.target.value })}>
+                  <select className="input" aria-label={`${c.col} : ${r.s}`} value={r.value} onChange={(e) => associate(r.s, e.target.value)}>
                     {r.options.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 </span>

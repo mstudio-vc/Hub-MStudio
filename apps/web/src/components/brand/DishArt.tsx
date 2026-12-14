@@ -1,4 +1,4 @@
-import type { Dish } from '@/lib/brand';
+import type { Dish } from '@/api/types';
 
 /** Illustration de plat (assiette vue de dessus). `s` = 1 pour 100×62, 0.5 pour 34×34. */
 export function DishArt({ dish, small }: { dish: Dish; small?: boolean }) {
